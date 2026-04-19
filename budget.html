@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(-45deg, #000000, #0a2a0a, #000000, #0c3b0c);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+            color: #f0fdf4;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .budget-header {
+            background: linear-gradient(135deg, #041506, #0f2610 35%, #062008 100%);
+            width: min(100%, 1100px);
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            border-radius: 32px;
+            margin: 20px auto;
+            padding: 30px 28px;
+            box-shadow: 0 28px 90px rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(168, 255, 118, 0.18);
+        }
+
+        .budget-amount {
+            color: #f8ffed;
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 900;
+            text-align: center;
+            letter-spacing: -0.06em;
+            text-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+            line-height: 0.95;
+        }
+
+        .amount-label {
+            color: rgba(230, 255, 218, 0.8);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+        }
+
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            width: 100%;
+            max-width: 620px;
+        }
+
+        .control-btn {
+            border: none;
+            border-radius: 18px;
+            padding: 16px 30px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            background: linear-gradient(135deg, #22c55e, #10b981);
+            color: #061c06;
+            box-shadow: 0 18px 40px rgba(34, 197, 94, 0.28);
+            min-width: 180px;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 24px 48px rgba(34, 197, 94, 0.35);
+        }
+
+        .control-btn.secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e6ffda;
+            border: 1px solid rgba(168, 255, 118, 0.2);
+        }
+
+        .transaction-header {
+            width: min(100%, 1100px);
+            margin: 0 auto;
+            padding: 0 24px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .transactions-section {
+            display: none;
+            padding: 20px 24px 40px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .deposit-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 1000;
+        }
+
+        .deposit-modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            max-width: 400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: #f0fdf4;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .modal-content input:focus {
+            outline: none;
+            border-color: #a8ff76;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .confirm-btn {
+            background: linear-gradient(135deg, #a8ff76 0%, #22c55e 100%);
+            color: #0f172a;
+        }
+
+        .cancel-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+        }
+
+        .transactions-section {
+            display: none;
+            padding: 20px 24px 40px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .transaction-item {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .transaction-date {
+            color: #a8ff76;
+            font-size: 0.9em;
+        }
+
+        .transaction-amount {
+            color: #f0fdf4;
+            font-weight: bold;
+        }
+
+        .subscription-card {
+            width: 300px;
+            margin: 20px auto;
+            background: linear-gradient(135deg, #000000 0%, #4c1d95 50%, #000000 100%);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subscription-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(168, 255, 118, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .subscription-card:hover::before {
+            left: 100%;
+        }
+
+        .subscription-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(76, 29, 149, 0.4);
+            background: linear-gradient(135deg, #000000 0%, #5b21b6 50%, #000000 100%);
+        }
+
+        .subscription-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .subscription-title {
+            color: #f0fdf4;
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .subscription-price {
+            color: #d1d5db;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .subscription-separator {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #a8ff76, transparent);
+            margin: 15px 0;
+            border-radius: 1px;
+        }
+
+        .subscription-features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .subscription-features li {
+            color: #d1d5db;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            padding: 5px 0;
+        }
+
+        .subscription-features li::before {
+            content: '✓';
+            color: #a8ff76;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 1.1em;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #2a2a2a;
+        }
+
+        .back-btn:hover {
+            background: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.location.href='mainpage.html'">←</button>
+
+    <div class="budget-header">
+        <div class="amount-label">Available balance</div>
+        <div class="budget-amount" id="budgetAmount">FCFA 0</div>
+        <div class="action-row">
+            <button class="control-btn" id="depositBtn">Deposit</button>
+            <button class="control-btn secondary" id="transactionsBtn">Transactions</button>
+        </div>
+    </div>
+
+    <div class="subscription-card">
+        <div class="subscription-header">
+            <div class="subscription-title">PRO SUBSCRIPTION</div>
+            <div class="subscription-price">FCFA 1500 now</div>
+        </div>
+        <div class="subscription-separator"></div>
+        <ul class="subscription-features">
+            <li>Custom made card</li>
+            <li>Class A games</li>
+            <li>Game footage</li>
+            <li>Custom card skins</li>
+            <li>2x rating per games</li>
+        </ul>
+    </div>
+
+    <div class="deposit-modal" id="depositModal">
+        <div class="modal-content">
+            <h3>Deposit Amount</h3>
+            <input type="number" id="depositAmount" placeholder="Enter amount in FCFA" min="0">
+            <div class="modal-actions">
+                <button class="cancel-btn" id="cancelDeposit">Cancel</button>
+                <button class="confirm-btn" id="confirmDeposit">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="transactions-section" id="transactionsSection">
+        <h2 style="color: #f0fdf4; margin-bottom: 20px;">Transaction History</h2>
+        <div id="transactionsList">
+            <!-- Transactions will be added here -->
+        </div>
+    </div>
+
+    <script>
+        const budgetAmount = document.getElementById('budgetAmount');
+        const depositBtn = document.getElementById('depositBtn');
+        const transactionsBtn = document.getElementById('transactionsBtn');
+        const depositModal = document.getElementById('depositModal');
+        const depositAmount = document.getElementById('depositAmount');
+        const cancelDeposit = document.getElementById('cancelDeposit');
+        const confirmDeposit = document.getElementById('confirmDeposit');
+        const transactionsSection = document.getElementById('transactionsSection');
+        const transactionsList = document.getElementById('transactionsList');
+
+        // Load current budget from localStorage (keep existing value)
+        let currentBudget = parseInt(localStorage.getItem('userBudget')) || 0;
+        if (!localStorage.getItem('userBudget')) {
+            localStorage.setItem('userBudget', '0');
+        }
+        budgetAmount.textContent = `FCFA ${currentBudget.toLocaleString()}`;
+
+        // Load existing transactions
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+        // Sidebar button handlers
+        depositBtn.addEventListener('click', () => {
+            depositBtn.classList.add('active');
+            transactionsBtn.classList.remove('active');
+            transactionsSection.style.display = 'none';
+            depositModal.classList.add('active');
+            depositAmount.focus();
+        });
+
+        transactionsBtn.addEventListener('click', () => {
+            transactionsBtn.classList.add('active');
+            depositBtn.classList.remove('active');
+            depositModal.classList.remove('active');
+            transactionsSection.style.display = 'block';
+            displayTransactions();
+        });
+
+        cancelDeposit.addEventListener('click', () => {
+            depositModal.classList.remove('active');
+            depositAmount.value = '';
+        });
+
+        confirmDeposit.addEventListener('click', () => {
+            const amount = parseInt(depositAmount.value) || 0;
+            if (amount > 0) {
+                currentBudget += amount;
+                localStorage.setItem('userBudget', currentBudget.toString());
+                budgetAmount.textContent = `FCFA ${currentBudget.toLocaleString()}`;
+
+                // Add transaction
+                const now = new Date();
+                const transaction = {
+                    date: now.toLocaleDateString(),
+                    time: now.toLocaleTimeString(),
+                    amount: amount
+                };
+                transactions.push(transaction);
+                localStorage.setItem('transactions', JSON.stringify(transactions));
+            }
+            depositModal.classList.remove('active');
+            depositAmount.value = '';
+        });
+
+        // Close modal on escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && depositModal.classList.contains('active')) {
+                depositModal.classList.remove('active');
+                depositAmount.value = '';
+            }
+        });
+
+        function displayTransactions() {
+            transactionsList.innerHTML = '';
+            if (transactions.length === 0) {
+                transactionsList.innerHTML = '<p style="color: #a8ff76;">No transactions yet</p>';
+                return;
+            }
+
+            transactions.forEach(transaction => {
+                const transactionDiv = document.createElement('div');
+                transactionDiv.className = 'transaction-item';
+                transactionDiv.innerHTML = `
+                    <div>
+                        <div class="transaction-date">${transaction.date} ${transaction.time}</div>
+                    </div>
+                    <div class="transaction-amount">+FCFA ${transaction.amount.toLocaleString()}</div>
+                `;
+                transactionsList.appendChild(transactionDiv);
+            });
+        }
+    </script>
+</body>
+</html>

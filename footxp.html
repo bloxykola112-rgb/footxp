@@ -1,0 +1,214 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FootXP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            background: linear-gradient(135deg, #000000 0%, #071a07 45%, #0c3b0c 100%);
+            color: #f0fdf4;
+            font-family: "SF Pro Display", "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+            padding: 0;
+        }
+
+        .top-nav {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            z-index: 10;
+        }
+
+        .top-nav img {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 0.35rem;
+        }
+
+        .nav-separator {
+            width: 1px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 1px;
+        }
+
+        .top-nav a {
+            color: #f0fdf4;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.75rem 1rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .top-nav a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .hero {
+            text-align: left;
+            max-width: 620px;
+            margin-left: 2rem;
+        }
+
+        .hero-image {
+            max-width: 45%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: auto;
+            border-radius: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .hero-image-caption {
+            font-family: "SF Pro Display", "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+            color: #f8fafc;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            margin: 0 0 1.5rem;
+            font-size: clamp(2.5rem, 7vw, 4rem);
+            line-height: 1.05;
+            font-family: 'Bebas Neue', sans-serif;
+        }
+
+        .cta-button {
+            display: inline-block;
+            min-width: 260px;
+            padding: 1.2rem 3rem;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, #a8ff76 0%, #0d6b1f 100%);
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        .chatgpt-modal {
+            position: fixed;
+            right: 3rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 999;
+            display: none;
+            animation: slideIn 0.6s ease-out forwards;
+        }
+
+        .chatgpt-modal.slide-out {
+            animation: slideOut 0.6s ease-in forwards;
+        }
+
+        .chatgpt-modal img {
+            width: 280px;
+            height: auto;
+            border-radius: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .chatgpt-text {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: #f0fdf4;
+            text-align: center;
+            margin-bottom: -2.5rem;
+            max-width: 300px;
+            transform: translateX(-35px);
+            line-height: 1.2;
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <img src="logo.png" alt="FootXP logo" />
+        <span class="nav-separator"></span>
+        <a href="#home">Home</a>
+        <a href="#explore">Explore</a>
+        <a href="#plans">Plans</a>
+        <a href="#about">About</a>
+    </div>
+    <div class="hero">
+        <h1>upgrade your<br>game with footXP</h1>
+        <a class="cta-button" href="profile-setup.html">sign in</a>
+    </div>
+    <div class="chatgpt-modal" id="chatgptModal">
+        <div class="chatgpt-text">get your own card and customise it to your liking</div>
+        <img src="ChatGPT_Image_18_avr._2026__17_18_00-removebg-preview.png" alt="ChatGPT" />
+    </div>
+</body>
+<script>
+        function startChatGPTAnimation() {
+            const modal = document.getElementById('chatgptModal');
+            modal.style.display = 'block';
+            modal.classList.remove('slide-out');
+            
+            setTimeout(() => {
+                modal.classList.add('slide-out');
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                }, 600);
+            }, 10000);
+        }
+
+        window.addEventListener('load', () => {
+            startChatGPTAnimation();
+        });
+    </script>
+</html>

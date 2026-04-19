@@ -1,0 +1,1 @@
+accounts{"username":"4itz_sami","fullname":"sami ndoye","email":"ndoyesami2@gmail.com","password":"messi123","age":18,"createdAt":"2026-04-18T22:31:17.992Z"}

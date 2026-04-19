@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Card</title>
+    <style>
+        body {
+            background-color: #2a2a2a; /* Dark gray background */
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            perspective: 1000px;
+        }
+
+        .profile-card {
+            width: 350px;
+            height: 400px;
+            background: #2e2e2e;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            transform: rotateX(5deg) rotateY(-5deg);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-card:hover {
+            transform: rotateX(10deg) rotateY(-10deg);
+        }
+
+        .card-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.1), transparent);
+            pointer-events: none;
+        }
+
+        .profile-pic {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid white;
+            object-fit: cover;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-top: 10px;
+        }
+
+        .middle-section {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stars {
+            font-size: 24px;
+            color: #ffd700;
+            margin: 10px 0;
+        }
+
+        .bottom-section {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 15px;
+            border-top: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            margin-bottom: 10px;
+        }
+
+        .bottom-item {
+            text-align: center;
+        }
+
+        .position-label {
+            color: #cccccc;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .position-value {
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .ovr-label {
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .ovr-value {
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #2a2a2a;
+        }
+
+        .back-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .username {
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 12px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .location-display {
+            color: #bce4b8;
+            font-size: 14px;
+            margin-top: 10px;
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 260px;
+            word-wrap: break-word;
+        }
+
+        .edit-card-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 4;
+            background: rgba(255, 255, 255, 0.92);
+            color: #222;
+            border: none;
+            border-radius: 999px;
+            padding: 0.8rem 1rem;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .edit-card-btn:hover {
+            transform: translateY(-1px);
+            transition: transform 0.2s ease;
+        }
+
+        .edit-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 999;
+            padding: 1.5rem;
+        }
+
+        .edit-modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            width: min(100%, 420px);
+            background: #121212;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+            color: #f7fafc;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .close-edit {
+            border: none;
+            background: transparent;
+            color: #f7fafc;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-subtitle {
+            color: #94a3b8;
+            margin-bottom: 1.25rem;
+            font-size: 0.95rem;
+        }
+
+        .edit-field {
+            margin-bottom: 1.1rem;
+        }
+
+        .edit-field label {
+            display: block;
+            margin-bottom: 0.55rem;
+            color: #d1d5db;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .edit-field input[type="text"] {
+            width: 100%;
+            padding: 0.95rem 1rem;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.04);
+            color: #f8fafc;
+            font-size: 0.95rem;
+        }
+
+        .edit-field input[type="text"]:focus {
+            outline: none;
+            border-color: rgba(168, 255, 118, 0.6);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .file-upload-area {
+            border: 2px dashed rgba(168, 255, 118, 0.25);
+            border-radius: 16px;
+            padding: 1rem;
+            color: #d1d5db;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-area:hover {
+            border-color: #a8ff76;
+            background: rgba(168, 255, 118, 0.08);
+        }
+
+        .edit-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            margin: 0.75rem auto 0;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .background-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+
+        .background-option-btn {
+            height: 48px;
+            border-radius: 14px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+        }
+
+        .background-option-btn.active,
+        .background-option-btn:hover {
+            border-color: #a8ff76;
+            transform: translateY(-1px);
+        }
+
+        .background-option-white {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+
+        .background-option-red {
+            background: linear-gradient(135deg, #e11d48 0%, #a855f7 100%);
+        }
+
+        .background-option-blue {
+            background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+        }
+
+        .background-option-green {
+            background: linear-gradient(135deg, #22c55e 0%, #4ade80 100%);
+        }
+
+        .background-option-orange {
+            background: linear-gradient(135deg, #f97316 0%, #facc15 100%);
+        }
+
+        .background-option-purple {
+            background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+
+        .submit-btn,
+        .edit-card-btn {
+            background: linear-gradient(135deg, #a8ff76 0%, #22c55e 100%);
+            color: #0f172a;
+            border: none;
+            border-radius: 14px;
+            padding: 0.95rem 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 12px 30px rgba(34, 197, 94, 0.25);
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .submit-btn:hover,
+        .edit-card-btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.96;
+        }
+
+        .skip-btn {
+            background: rgba(255, 255, 255, 0.06);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 0.95rem 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .skip-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.history.back()">← Back</button>
+
+    <div class="edit-modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Card</h2>
+                <button class="close-edit" id="closeEditBtn">×</button>
+            </div>
+            <p class="modal-subtitle">Change your profile picture, location, and background style.</p>
+            <div class="edit-field">
+                <label for="profilePicEditInput">Profile Picture</label>
+                <div class="file-upload-area" id="profilePicEditArea">Click to choose an image</div>
+                <input type="file" id="profilePicEditInput" accept="image/*" hidden>
+                <img id="profilePicEditPreview" class="edit-preview" alt="Preview" style="display:none;">
+            </div>
+            <div class="edit-field">
+                <label for="locationEditInput">Location</label>
+                <input type="text" id="locationEditInput" placeholder="Type your location">
+            </div>
+            <div class="edit-field">
+                <label>Background</label>
+                <div class="background-options" id="backgroundOptions">
+                    <button type="button" class="background-option-btn background-option-white" data-bg="white"></button>
+                    <button type="button" class="background-option-btn background-option-red" data-bg="red"></button>
+                    <button type="button" class="background-option-btn background-option-blue" data-bg="blue"></button>
+                    <button type="button" class="background-option-btn background-option-green" data-bg="green"></button>
+                    <button type="button" class="background-option-btn background-option-orange" data-bg="orange"></button>
+                    <button type="button" class="background-option-btn background-option-purple" data-bg="purple"></button>
+                </div>
+                <button type="button" class="submit-btn" id="backgroundImageBtn" style="margin-top:0.85rem;">Choose Background Image</button>
+                <input type="file" id="backgroundImageInput" accept="image/*" hidden>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="skip-btn" id="cancelEditBtn">Cancel</button>
+                <button type="button" class="submit-btn" id="applyEditBtn">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-card" id="profileCard">
+        <div class="card-background"></div>
+        <button class="edit-card-btn" id="editCardBtn">Edit Card</button>
+        <img id="profile-pic" src="https://via.placeholder.com/120" alt="Profile Picture" class="profile-pic">
+        <div class="username" id="username">Player</div>
+        <div class="location-display" id="locationDisplay">📍 Location not set</div>
+        
+        <div class="middle-section">
+            <div class="stars">★★★☆☆</div>
+        </div>
+
+        <div class="bottom-section">
+            <div class="bottom-item">
+                <div class="position-label">position</div>
+                <div class="position-value" id="position">Forward</div>
+            </div>
+            <div class="bottom-item">
+                <div class="ovr-label">OVR</div>
+                <div class="ovr-value" id="ovr-number">15</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generate random OVR between 1-20
+        const ovrNumber = Math.floor(Math.random() * 20) + 1;
+        document.getElementById('ovr-number').textContent = ovrNumber;
+
+        const sessionUser = JSON.parse(sessionStorage.getItem('footxpUserData') || sessionStorage.getItem('footxpCurrentUser') || '{}');
+
+        // Load position from session or localStorage (set during setup)
+        const savedPosition = sessionUser.position || sessionStorage.getItem('userPosition') || localStorage.getItem('userPosition') || 'ST';
+        document.getElementById('position').textContent = savedPosition;
+
+        // Load profile picture from session or localStorage
+        const profilePic = document.getElementById('profile-pic');
+        const savedPic = sessionUser.profilePic || sessionStorage.getItem('profilePic') || localStorage.getItem('profilePic');
+        if (savedPic && savedPic.length > 0) {
+            profilePic.src = savedPic;
+            profilePic.onerror = () => {
+                profilePic.src = 'https://via.placeholder.com/120?text=No+Photo';
+            };
+        }
+
+        // Load username from session or localStorage
+        const savedUsername = sessionUser.username || sessionStorage.getItem('username') || localStorage.getItem('username') || 'Player';
+        document.getElementById('username').textContent = savedUsername;
+
+        // Load typed location from session or localStorage
+        const savedLocation = sessionUser.location || sessionStorage.getItem('userLocation') || localStorage.getItem('userLocation');
+        const locationText = savedLocation ? `📍 ${savedLocation}` : '📍 Location not set';
+        document.getElementById('locationDisplay').textContent = locationText;
+        const savedCoordinates = sessionUser.coordinates ? JSON.stringify(sessionUser.coordinates) : sessionStorage.getItem('userCoordinates') || localStorage.getItem('userCoordinates');
+
+        const savedBgChoice = localStorage.getItem('cardBackgroundChoice');
+        const savedBgImage = localStorage.getItem('cardBackgroundImage');
+        const profileCard = document.getElementById('profileCard');
+        const cardBackground = document.querySelector('.card-background');
+
+        function applyCardBackground(choice, imageUrl) {
+            if (imageUrl) {
+                profileCard.style.background = `url('${imageUrl}') center/cover no-repeat`;
+                cardBackground.style.background = 'rgba(0, 0, 0, 0.22)';
+                return;
+            }
+
+            cardBackground.style.background = 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.1), transparent)';
+            switch (choice) {
+                case 'red':
+                    profileCard.style.background = 'linear-gradient(135deg, #e11d48 0%, #a855f7 100%)';
+                    break;
+                case 'blue':
+                    profileCard.style.background = 'linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)';
+                    break;
+                case 'green':
+                    profileCard.style.background = 'linear-gradient(135deg, #22c55e 0%, #4ade80 100%)';
+                    break;
+                case 'orange':
+                    profileCard.style.background = 'linear-gradient(135deg, #f97316 0%, #facc15 100%)';
+                    break;
+                case 'purple':
+                    profileCard.style.background = 'linear-gradient(135deg, #7c3aed 0%, #ec4899 100%)';
+                    break;
+                default:
+                    profileCard.style.background = 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)';
+                    break;
+            }
+        }
+
+        applyCardBackground(savedBgChoice || 'white', savedBgImage);
+
+        const editCardBtn = document.getElementById('editCardBtn');
+        const editModal = document.getElementById('editModal');
+        const closeEditBtn = document.getElementById('closeEditBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const profilePicEditArea = document.getElementById('profilePicEditArea');
+        const profilePicEditInput = document.getElementById('profilePicEditInput');
+        const profilePicEditPreview = document.getElementById('profilePicEditPreview');
+        const backgroundImageBtn = document.getElementById('backgroundImageBtn');
+        const backgroundImageInput = document.getElementById('backgroundImageInput');
+        const backgroundOptions = document.querySelectorAll('.background-option-btn');
+        const locationEditInput = document.getElementById('locationEditInput');
+
+        let selectedBackgroundChoice = savedBgChoice || 'white';
+        let selectedBackgroundImage = savedBgImage || null;
+
+        function openEditModal() {
+            editModal.classList.add('active');
+            locationEditInput.value = savedLocation || '';
+            profilePicEditPreview.style.display = 'none';
+            profilePicEditPreview.src = '';
+            if (savedBgImage) {
+                selectedBackgroundImage = savedBgImage;
+            }
+            backgroundOptions.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.bg === selectedBackgroundChoice && !selectedBackgroundImage);
+            });
+        }
+
+        function closeEditModal() {
+            editModal.classList.remove('active');
+        }
+
+        editCardBtn.addEventListener('click', openEditModal);
+        closeEditBtn.addEventListener('click', closeEditModal);
+        cancelEditBtn.addEventListener('click', closeEditModal);
+
+        profilePicEditArea.addEventListener('click', () => profilePicEditInput.click());
+
+        profilePicEditInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    profilePicEditPreview.src = e.target.result;
+                    profilePicEditPreview.style.display = 'block';
+                    selectedBackgroundImage = selectedBackgroundImage;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        backgroundImageBtn.addEventListener('click', () => backgroundImageInput.click());
+
+        backgroundImageInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    selectedBackgroundImage = e.target.result;
+                    selectedBackgroundChoice = null;
+                    backgroundOptions.forEach(btn => btn.classList.remove('active'));
+                    applyCardBackground(null, selectedBackgroundImage);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        backgroundOptions.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedBackgroundImage = null;
+                selectedBackgroundChoice = btn.dataset.bg;
+                backgroundOptions.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                applyCardBackground(selectedBackgroundChoice, null);
+            });
+        });
+
+        document.getElementById('applyEditBtn').addEventListener('click', () => {
+            const newLocation = locationEditInput.value.trim();
+            if (newLocation) {
+                sessionStorage.setItem('userLocation', newLocation);
+                document.getElementById('locationDisplay').textContent = `📍 ${newLocation}`;
+            }
+            if (profilePicEditPreview.src && profilePicEditPreview.src.length > 0) {
+                sessionStorage.setItem('profilePic', profilePicEditPreview.src);
+                profilePic.src = profilePicEditPreview.src;
+            }
+            if (selectedBackgroundImage) {
+                localStorage.setItem('cardBackgroundImage', selectedBackgroundImage);
+                localStorage.removeItem('cardBackgroundChoice');
+            } else if (selectedBackgroundChoice) {
+                localStorage.setItem('cardBackgroundChoice', selectedBackgroundChoice);
+                localStorage.removeItem('cardBackgroundImage');
+            }
+            applyCardBackground(selectedBackgroundChoice, selectedBackgroundImage);
+            closeEditModal();
+        });
+    </script>
+    </script>
+</body>
+</html>

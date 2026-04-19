@@ -1,0 +1,504 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootXP Map</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(-45deg, #000000, #0a2a0a, #000000, #0c3b0c);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+            color: #f0fdf4;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .nav-text {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .nav-item {
+            position: relative;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+            font-size: 16px;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.7);
+        }
+
+        .nav-item.active {
+            transform: scale(1.05);
+            background: linear-gradient(45deg, #22c55e, #16a34a);
+            color: white;
+            border-color: #a8ff76;
+            box-shadow: 0 8px 25px rgba(168, 255, 118, 0.4);
+        }
+
+        .nav-item.inactive {
+            background: rgba(255, 255, 255, 0.1);
+            color: #a8ff76;
+            transform: scale(0.95);
+            opacity: 0.8;
+        }
+
+        .nav-item:hover {
+            transform: scale(1.05);
+            opacity: 1;
+        }
+
+        .map-wrapper {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+            background: rgba(0, 0, 0, 0.45);
+        }
+
+        #map {
+            width: 100%;
+            height: 80vh;
+            min-height: 500px;
+        }
+
+        .map-info {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            background: rgba(10, 35, 10, 0.85);
+            color: #d4f7d4;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 0.95em;
+            border: 1px solid rgba(142, 231, 164, 0.25);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            pointer-events: none;
+            max-width: calc(100% - 40px);
+        }
+
+        .host-game-btn {
+            display: block;
+            margin: 24px auto;
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: #f8fff0;
+            border: none;
+            padding: 18px 34px;
+            border-radius: 22px;
+            font-size: 1.15em;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+            box-shadow: 0 18px 40px rgba(34, 197, 94, 0.32);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .host-game-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #2dd36f 0%, #16a34a 100%);
+            box-shadow: 0 24px 50px rgba(34, 197, 94, 0.4);
+        }
+
+        .host-form {
+            background: rgba(2, 10, 3, 0.95);
+            border-radius: 24px;
+            padding: 28px;
+            margin: 20px auto;
+            max-width: 540px;
+            box-shadow: 0 22px 70px rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(34, 197, 94, 0.14);
+        }
+
+        .host-form h3 {
+            margin-top: 0;
+            color: #eafaf1;
+            letter-spacing: 0.04em;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #b7f7b0;
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid rgba(168, 255, 118, 0.22);
+            border-radius: 16px;
+            background: rgba(10, 20, 12, 0.82);
+            color: #f3ffe8;
+            font-size: 1rem;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #8ee7a4;
+            background: rgba(14, 32, 15, 0.95);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #22c55e, #0f9f5f);
+            color: white;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 1.05em;
+            width: 100%;
+            box-shadow: 0 14px 35px rgba(34, 197, 94, 0.24);
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #2dd36f, #12a964);
+        }
+
+        .confirmation {
+            background: linear-gradient(-45deg, #000000, #0a2a0a, #000000, #0c3b0c);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 500px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            color: #f0fdf4;
+        }
+
+        .profile-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 2px solid #8ee7a4;
+            font-size: 24px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="nav-text">
+                <div class="nav-item inactive" id="chatNav">
+                    CHAT
+                    <span class="notification-dot" id="chatNotification" style="display:none;"></span>
+                </div>
+                <div class="nav-item active" id="mapNav">
+                    MAP
+                </div>
+                <div class="nav-item inactive" id="cashNav">
+                    BUDGET
+                </div>
+            </div>
+        </div>
+        <div class="map-wrapper">
+            <div id="map"></div>
+            <div class="map-info" id="map-info">Hover over the map to see coordinates</div>
+        </div>
+        <button id="host-game-btn" class="host-game-btn">Host Game</button>
+        <div id="host-form" class="host-form" style="display: none;">
+            <h3>Host Your Game</h3>
+            <div class="form-group">
+                <label for="game-title">Title</label>
+                <input type="text" id="game-title" placeholder="Enter game title">
+            </div>
+            <div class="form-group">
+                <label for="game-datetime">Date & Time</label>
+                <input type="datetime-local" id="game-datetime">
+            </div>
+            <div class="form-group">
+                <label for="game-price">Price (CFA)</label>
+                <input type="number" id="game-price" placeholder="Enter price">
+            </div>
+            <button id="submit-host" class="submit-btn">Host</button>
+        </div>
+        <div id="confirmation" class="confirmation" style="display: none;">
+            Your request is being reviewed by our team
+        </div>
+    </div>
+    <div id="profile-btn" class="profile-btn">👤</div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js";
+        import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDTOA_4ZRzaxzDXn42TcpDiWFOFYqFGR6k",
+            authDomain: "footxpog.firebaseapp.com",
+            projectId: "footxpog",
+            storageBucket: "footxpog.firebasestorage.app",
+            messagingSenderId: "74950607434",
+            appId: "1:74950607434:web:1d4223c68b8628c9245cb3",
+            measurementId: "G-V2SKESCV9F"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const currentUser = JSON.parse(sessionStorage.getItem('footxpUserData') || sessionStorage.getItem('footxpCurrentUser') || '{}');
+        const chatNotification = document.getElementById('chatNotification');
+
+        const map = L.map('map').setView([14.6928, -17.4467], 12);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        const info = document.getElementById('map-info');
+
+        map.on('mousemove', (event) => {
+            const lat = event.latlng.lat.toFixed(5);
+            const lng = event.latlng.lng.toFixed(5);
+            info.textContent = `Latitude: ${lat} | Longitude: ${lng}`;
+        });
+
+        map.on('mouseout', () => {
+            info.textContent = 'Hover over the map to see coordinates';
+        });
+
+        map.on('mouseout', () => {
+            info.textContent = 'Hover over the map to see coordinates';
+        });
+
+        let hostingMode = false;
+        let gameMarker = null;
+        let hostedGame = null;
+
+        // Load saved game data on page load
+        async function checkPendingRequests() {
+            if (!currentUser.username) {
+                chatNotification.style.display = 'none';
+                return;
+            }
+
+            try {
+                const pendingQuery = query(
+                    collection(db, 'friendRequests'),
+                    where('to', '==', currentUser.username),
+                    where('status', '==', 'pending')
+                );
+                const snapshot = await getDocs(pendingQuery);
+                chatNotification.style.display = snapshot.empty ? 'none' : 'block';
+            } catch (error) {
+                console.error('Unable to check pending chat requests:', error);
+                chatNotification.style.display = 'none';
+            }
+        }
+
+        window.addEventListener('load', async () => {
+            const savedGame = localStorage.getItem('hostedGame');
+            if (savedGame) {
+                hostedGame = JSON.parse(savedGame);
+                if (hostedGame.marker && hostedGame.marker.lat && hostedGame.marker.lng) {
+                    gameMarker = L.marker([hostedGame.marker.lat, hostedGame.marker.lng]).addTo(map);
+                }
+                if (hostedGame.confirmed) {
+                    document.getElementById('host-game-btn').style.display = 'none';
+                    document.getElementById('confirmation').style.display = 'block';
+                }
+            }
+
+            const savedUserCoords = sessionStorage.getItem('userCoordinates') || localStorage.getItem('userCoordinates') || localStorage.getItem('footxpLocation');
+            if (savedUserCoords) {
+                let coords = null;
+                try {
+                    coords = JSON.parse(savedUserCoords);
+                } catch (err) {
+                    coords = null;
+                }
+                if (coords && coords.lat && coords.lng) {
+                    const userMarker = L.circleMarker([coords.lat, coords.lng], {
+                        radius: 10,
+                        color: '#22c55e',
+                        fillColor: '#22c55e',
+                        fillOpacity: 0.8,
+                        weight: 3
+                    }).addTo(map);
+                    userMarker.bindPopup('Your location').openPopup();
+                    if (!hostedGame) {
+                        map.setView([coords.lat, coords.lng], 13);
+                    }
+                }
+            }
+
+            await checkPendingRequests();
+        });
+
+        const hostBtn = document.getElementById('host-game-btn');
+        const hostForm = document.getElementById('host-form');
+        const confirmation = document.getElementById('confirmation');
+        const submitBtn = document.getElementById('submit-host');
+        const profileBtn = document.getElementById('profile-btn');
+
+        profileBtn.addEventListener('click', () => {
+            window.location.href = 'profile-card.html';
+        });
+
+        // Navigation animation
+        const mapNav = document.getElementById('mapNav');
+        const cashNav = document.getElementById('cashNav');
+        const chatNav = document.getElementById('chatNav');
+
+        chatNav.addEventListener('click', () => {
+            chatNav.classList.add('active');
+            chatNav.classList.remove('inactive');
+            mapNav.classList.add('inactive');
+            mapNav.classList.remove('active');
+            cashNav.classList.add('inactive');
+            cashNav.classList.remove('active');
+            window.location.href = 'chatbox.html';
+        });
+
+        mapNav.addEventListener('click', () => {
+            mapNav.classList.add('active');
+            mapNav.classList.remove('inactive');
+            cashNav.classList.add('inactive');
+            cashNav.classList.remove('active');
+            chatNav.classList.add('inactive');
+            chatNav.classList.remove('active');
+            // Already on map page, no navigation needed
+        });
+
+        cashNav.addEventListener('click', () => {
+            cashNav.classList.add('active');
+            cashNav.classList.remove('inactive');
+            mapNav.classList.add('inactive');
+            mapNav.classList.remove('active');
+            chatNav.classList.add('inactive');
+            chatNav.classList.remove('active');
+            window.location.href = 'budget.html';
+        });
+
+        hostBtn.addEventListener('click', () => {
+            hostingMode = true;
+            hostBtn.style.display = 'none';
+            info.textContent = 'Click on the map to place your game location';
+        });
+
+        map.on('click', (e) => {
+            if (hostingMode) {
+                if (gameMarker) {
+                    map.removeLayer(gameMarker);
+                }
+                gameMarker = L.marker(e.latlng).addTo(map);
+                hostingMode = false;
+                hostForm.style.display = 'block';
+                info.textContent = 'Hover over the map to see coordinates';
+
+                // Save marker position
+                hostedGame = hostedGame || {};
+                hostedGame.marker = { lat: e.latlng.lat, lng: e.latlng.lng };
+                localStorage.setItem('hostedGame', JSON.stringify(hostedGame));
+            }
+        });
+
+        submitBtn.addEventListener('click', async () => {
+            const title = document.getElementById('game-title').value;
+            const datetime = document.getElementById('game-datetime').value;
+            const price = document.getElementById('game-price').value;
+            const hostName = currentUser.username || sessionStorage.getItem('username') || localStorage.getItem('username') || 'Anonymous';
+
+            if (title && datetime && price && gameMarker) {
+                try {
+                    // Send game data to Firebase via server
+                    const response = await fetch('/host-game', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            title,
+                            datetime,
+                            price,
+                            location: gameMarker.getLatLng(),
+                            hostName
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.status === 'success') {
+                        // Save locally for UI persistence (marker stays visible)
+                        const hostedGame = {
+                            title,
+                            datetime,
+                            price,
+                            marker: gameMarker.getLatLng(),
+                            confirmed: true,
+                            gameId: result.gameId
+                        };
+                        localStorage.setItem('hostedGame', JSON.stringify(hostedGame));
+
+                        hostForm.style.display = 'none';
+                        confirmation.style.display = 'block';
+                    } else {
+                        alert('Failed to host game: ' + result.message);
+                    }
+                } catch (error) {
+                    console.error('Error hosting game:', error);
+                    alert('Error hosting game. Please try again.');
+                }
+            } else {
+                alert('Please fill in all fields and place a marker on the map');
+            }
+        });
+    </script>
+</body>
+</html>
