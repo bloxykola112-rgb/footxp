@@ -1,0 +1,699 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootXP Chat</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #000000 0%, #081f08 25%, #001501 50%, #081f08 75%, #000000 100%);
+            background-size: 400% 400%;
+            animation: pulseGradient 12s ease infinite;
+            color: #e6ffda;
+            font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        @keyframes pulseGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .chat-shell {
+            width: min(1120px, 100%);
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .chat-topbar {
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(120, 255, 140, 0.2);
+            border-radius: 18px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .back-nav-btn {
+            border: none;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #e6ffda;
+            padding: 10px 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .back-nav-btn:hover {
+            background: rgba(168, 255, 118, 0.18);
+            transform: translateY(-1px);
+        }
+
+        .chat-search {
+            flex: 1;
+            display: flex;
+            gap: 12px;
+        }
+
+        .search-input {
+            flex: 1;
+            border-radius: 14px;
+            border: 1px solid rgba(120, 255, 140, 0.25);
+            background: rgba(255, 255, 255, 0.05);
+            color: #e6ffda;
+            padding: 16px 18px;
+            font-size: 1rem;
+        }
+
+        .search-input::placeholder {
+            color: rgba(230, 255, 218, 0.55);
+        }
+
+        .search-btn {
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #22c55e, #10b981);
+            color: #061c06;
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 0 26px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 25px rgba(34, 197, 94, 0.35);
+        }
+
+        .chat-card {
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(120, 255, 140, 0.15);
+            border-radius: 24px;
+            padding: 28px;
+            min-height: 520px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+            display: grid;
+            gap: 20px;
+        }
+
+        .chat-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-title {
+            font-size: clamp(1.75rem, 2.5vw, 2.2rem);
+            margin: 0;
+        }
+
+        .chat-status {
+            color: #9affb5;
+            font-size: 0.95rem;
+        }
+
+        .friends-area,
+        .search-result-area {
+            background: rgba(10, 20, 10, 0.65);
+            border: 1px solid rgba(120, 255, 140, 0.12);
+            border-radius: 20px;
+            padding: 20px;
+            min-height: 220px;
+            display: grid;
+            gap: 16px;
+        }
+
+        .empty-state {
+            min-height: 250px;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            color: rgba(230, 255, 218, 0.8);
+            font-size: 1.1rem;
+        }
+
+        .empty-state strong {
+            color: #ffffff;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .friend-row,
+        .result-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 18px;
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(120, 255, 140, 0.12);
+        }
+
+        .friend-info,
+        .result-info {
+            display: grid;
+            gap: 4px;
+        }
+
+        .user-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #f8ffe6;
+        }
+
+        .user-meta {
+            font-size: 0.92rem;
+            color: rgba(230, 255, 218, 0.75);
+        }
+
+        .add-btn {
+            border: none;
+            border-radius: 14px;
+            background: #111;
+            color: #a8ff76;
+            font-size: 0.95rem;
+            padding: 10px 18px;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .add-btn:hover {
+            background: rgba(168, 255, 118, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .status-message {
+            color: rgba(230, 255, 218, 0.85);
+            font-size: 0.98rem;
+        }
+
+        .results-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .pending-area,
+        .chat-window {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(120, 255, 140, 0.14);
+            border-radius: 20px;
+            padding: 20px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .pending-area {
+            min-height: 120px;
+        }
+
+        .pending-row,
+        .message-input-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .message-input-row {
+            margin-top: 10px;
+        }
+
+        .messages-list {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 18px;
+            padding: 16px;
+            min-height: 220px;
+            max-height: 320px;
+            overflow-y: auto;
+            display: grid;
+            gap: 10px;
+        }
+
+        .chat-window-header {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #f8ffe6;
+        }
+
+        .message-bubble {
+            display: inline-flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 14px 18px;
+            border-radius: 18px;
+            max-width: 75%;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .message-bubble.sent {
+            align-self: flex-end;
+            background: rgba(34, 197, 94, 0.18);
+            color: #e6ffda;
+        }
+
+        .message-bubble.received {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8ffe6;
+        }
+
+        .message-meta {
+            font-size: 0.8rem;
+            color: rgba(230, 255, 218, 0.72);
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-shell">
+        <div class="chat-topbar">
+            <button class="back-nav-btn" id="chatBackBtn">←</button>
+            <div style="font-size: 0.95rem; font-weight: 700; letter-spacing: 0.06em; color: #a8ff76;">CHAT</div>
+            <div class="chat-search">
+                <input id="friendSearchInput" class="search-input" type="text" placeholder="Search username..." />
+                <button id="friendSearchBtn" class="search-btn">Search</button>
+            </div>
+        </div>
+
+        <div class="chat-card">
+            <div class="chat-meta">
+                <div>
+                    <h1 class="chat-title">Friends</h1>
+                    <div class="chat-status">Search users and add friends to start chatting</div>
+                </div>
+                <div class="status-message" id="statusText">No chats yet. Add a friend to begin.</div>
+            </div>
+
+            <div class="pending-area" id="pendingArea">
+                <div class="empty-state">No incoming friend requests.</div>
+            </div>
+
+            <div class="search-result-area" id="searchResultArea">
+                <div class="status-message">Search for a username to see results here.</div>
+            </div>
+
+            <div class="friends-area" id="friendsArea">
+                <div class="empty-state" id="friendsEmptyState">
+                    <strong>Add a friend</strong>
+                    Search for a username above and add someone who already has an account.
+                </div>
+            </div>
+
+            <div class="chat-window" id="chatWindow" style="display:none;">
+                <div class="chat-window-header">Chat with <span id="activeFriendName"></span></div>
+                <div class="messages-list" id="messagesList">
+                    <div class="empty-state">Select a friend to begin chatting.</div>
+                </div>
+                <div class="message-input-row">
+                    <input id="messageInput" class="search-input" type="text" placeholder="Write a message..." />
+                    <button id="sendMessageBtn" class="search-btn">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js";
+        import { getFirestore, collection, query, where, orderBy, getDocs, addDoc, updateDoc, doc } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDTOA_4ZRzaxzDXn42TcpDiWFOFYqFGR6k",
+            authDomain: "footxpog.firebaseapp.com",
+            projectId: "footxpog",
+            storageBucket: "footxpog.firebasestorage.app",
+            messagingSenderId: "74950607434",
+            appId: "1:74950607434:web:1d4223c68b8628c9245cb3",
+            measurementId: "G-V2SKESCV9F"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const currentUser = JSON.parse(sessionStorage.getItem('footxpUserData') || sessionStorage.getItem('footxpCurrentUser') || '{}');
+        const searchInput = document.getElementById('friendSearchInput');
+        const searchBtn = document.getElementById('friendSearchBtn');
+        const searchResultArea = document.getElementById('searchResultArea');
+        const friendsArea = document.getElementById('friendsArea');
+        const friendsEmptyState = document.getElementById('friendsEmptyState');
+        const statusText = document.getElementById('statusText');
+        const pendingArea = document.getElementById('pendingArea');
+        const chatWindow = document.getElementById('chatWindow');
+        const activeFriendName = document.getElementById('activeFriendName');
+        const messagesList = document.getElementById('messagesList');
+        const messageInput = document.getElementById('messageInput');
+        const sendMessageBtn = document.getElementById('sendMessageBtn');
+
+        let friends = JSON.parse(sessionStorage.getItem('footxpFriends') || '[]');
+        let selectedFriend = null;
+
+        function getChatId(userA, userB) {
+            return [userA, userB].sort().join('_');
+        }
+
+        function renderFriends() {
+            friendsArea.innerHTML = '';
+
+            if (friends.length === 0) {
+                friendsEmptyState.style.display = 'grid';
+                friendsArea.appendChild(friendsEmptyState);
+                statusText.textContent = 'No chats yet. Add a friend to begin.';
+                return;
+            }
+
+            friendsEmptyState.style.display = 'none';
+            statusText.textContent = `You have ${friends.length} friend${friends.length === 1 ? '' : 's'}.`;
+
+            friends.forEach(friend => {
+                const row = document.createElement('div');
+                row.className = 'friend-row';
+                row.innerHTML = `
+                    <div class="friend-info">
+                        <div class="user-name">${friend.username}</div>
+                        <div class="user-meta">${friend.fullname || 'Player account'}${friend.email ? ` • ${friend.email}` : ''}</div>
+                    </div>
+                    <button class="add-btn" type="button">Open chat</button>
+                `;
+
+                const openBtn = row.querySelector('.add-btn');
+                openBtn.addEventListener('click', () => selectFriend(friend));
+
+                friendsArea.appendChild(row);
+            });
+        }
+
+        function showSearchMessage(message) {
+            searchResultArea.innerHTML = `<div class="empty-state"><strong>${message}</strong></div>`;
+        }
+
+        async function getExistingRequest(user) {
+            const outgoingQuery = query(collection(db, 'friendRequests'), where('from', '==', currentUser.username), where('to', '==', user.username));
+            const outgoingSnapshot = await getDocs(outgoingQuery);
+            if (!outgoingSnapshot.empty) {
+                const docSnap = outgoingSnapshot.docs[0];
+                return { id: docSnap.id, ...docSnap.data() };
+            }
+
+            const incomingQuery = query(collection(db, 'friendRequests'), where('from', '==', user.username), where('to', '==', currentUser.username));
+            const incomingSnapshot = await getDocs(incomingQuery);
+            if (!incomingSnapshot.empty) {
+                const docSnap = incomingSnapshot.docs[0];
+                return { id: docSnap.id, ...docSnap.data() };
+            }
+
+            return null;
+        }
+
+        function renderSearchResults(usersFound) {
+            searchResultArea.innerHTML = '';
+            const resultsList = document.createElement('div');
+            resultsList.className = 'results-list';
+
+            usersFound.forEach(async user => {
+                const row = document.createElement('div');
+                row.className = 'result-row';
+                row.innerHTML = `
+                    <div class="result-info">
+                        <div class="user-name">${user.username}</div>
+                        <div class="user-meta">${user.fullname || 'No full name'} • ${user.email || 'No email'}</div>
+                    </div>
+                    <button class="add-btn" type="button">Add as friend</button>
+                `;
+
+                const addBtn = row.querySelector('.add-btn');
+
+                if (currentUser.username && user.username === currentUser.username) {
+                    addBtn.textContent = 'This is you';
+                    addBtn.disabled = true;
+                } else if (friends.some(f => f.username === user.username)) {
+                    addBtn.textContent = 'Already a friend';
+                    addBtn.disabled = true;
+                } else {
+                    const existing = await getExistingRequest(user);
+                    if (existing && existing.status === 'pending' && existing.from === currentUser.username) {
+                        addBtn.textContent = 'Request sent';
+                        addBtn.disabled = true;
+                    } else if (existing && existing.status === 'pending' && existing.to === currentUser.username) {
+                        addBtn.textContent = 'Accept request';
+                        addBtn.addEventListener('click', () => acceptFriendRequest(existing, addBtn));
+                    } else {
+                        addBtn.addEventListener('click', () => sendFriendRequest(user, addBtn));
+                    }
+                }
+
+                resultsList.appendChild(row);
+            });
+
+            searchResultArea.appendChild(resultsList);
+        }
+
+        async function searchUser() {
+            const username = searchInput.value.trim();
+            if (!username) {
+                showSearchMessage('Type a username to search.');
+                return;
+            }
+
+            showSearchMessage('Searching...');
+
+            try {
+                const usersQuery = query(collection(db, 'users'), where('username', '==', username));
+                const snapshot = await getDocs(usersQuery);
+                const found = [];
+
+                snapshot.forEach(docSnap => {
+                    found.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                if (found.length === 0) {
+                    showSearchMessage('No account found with that username.');
+                    return;
+                }
+
+                renderSearchResults(found);
+            } catch (error) {
+                console.error('Search failed:', error);
+                showSearchMessage('Search failed. Make sure Firestore rules allow reads.');
+            }
+        }
+
+        async function sendFriendRequest(user, button) {
+            if (!currentUser.username) {
+                showSearchMessage('You need to sign in to send friend requests.');
+                return;
+            }
+
+            button.textContent = 'Sending...';
+            button.disabled = true;
+
+            try {
+                await addDoc(collection(db, 'friendRequests'), {
+                    from: currentUser.username,
+                    to: user.username,
+                    status: 'pending',
+                    createdAt: new Date().toISOString()
+                });
+                button.textContent = 'Request sent';
+                await loadIncomingRequests();
+            } catch (error) {
+                console.error('Could not send friend request:', error);
+                button.textContent = 'Send request';
+                button.disabled = false;
+                showSearchMessage('Unable to send request. Check your connection.');
+            }
+        }
+
+        async function acceptFriendRequest(request) {
+            if (!request.id) return;
+
+            try {
+                const requestRef = doc(db, 'friendRequests', request.id);
+                await updateDoc(requestRef, {
+                    status: 'accepted',
+                    updatedAt: new Date().toISOString()
+                });
+
+                await addDoc(collection(db, 'friends'), {
+                    members: [currentUser.username, request.from],
+                    createdAt: new Date().toISOString()
+                });
+
+                await loadIncomingRequests();
+                await loadFriends();
+            } catch (error) {
+                console.error('Unable to accept friend request:', error);
+            }
+        }
+
+        async function loadIncomingRequests() {
+            if (!currentUser.username) {
+                pendingArea.innerHTML = '<div class="empty-state">Sign in to see incoming requests.</div>';
+                return;
+            }
+
+            try {
+                const incomingQuery = query(
+                    collection(db, 'friendRequests'),
+                    where('to', '==', currentUser.username),
+                    where('status', '==', 'pending')
+                );
+                const snapshot = await getDocs(incomingQuery);
+                pendingArea.innerHTML = '';
+
+                if (snapshot.empty) {
+                    pendingArea.innerHTML = '<div class="empty-state">No incoming friend requests.</div>';
+                    return;
+                }
+
+                snapshot.forEach(docSnap => {
+                    const request = { id: docSnap.id, ...docSnap.data() };
+                    const row = document.createElement('div');
+                    row.className = 'pending-row';
+                    row.innerHTML = `
+                        <div class="result-info">
+                            <div class="user-name">${request.from}</div>
+                            <div class="user-meta">Sent you a friend request</div>
+                        </div>
+                        <button class="add-btn" type="button">Accept</button>
+                    `;
+                    const acceptBtn = row.querySelector('button');
+                    acceptBtn.addEventListener('click', () => acceptFriendRequest(request));
+                    pendingArea.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Unable to load incoming requests:', error);
+                pendingArea.innerHTML = '<div class="empty-state">Unable to load friend requests.</div>';
+            }
+        }
+
+        async function loadFriends() {
+            if (!currentUser.username) {
+                friends = [];
+                renderFriends();
+                return;
+            }
+
+            try {
+                const friendsQuery = query(collection(db, 'friends'), where('members', 'array-contains', currentUser.username));
+                const snapshot = await getDocs(friendsQuery);
+                friends = [];
+
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    const other = data.members.find(username => username !== currentUser.username);
+                    if (other) {
+                        friends.push({ username: other });
+                    }
+                });
+
+                sessionStorage.setItem('footxpFriends', JSON.stringify(friends));
+                renderFriends();
+            } catch (error) {
+                console.error('Unable to load friends:', error);
+                friends = JSON.parse(sessionStorage.getItem('footxpFriends') || '[]');
+                renderFriends();
+            }
+        }
+
+        async function loadMessages() {
+            if (!selectedFriend) return;
+            const chatId = getChatId(currentUser.username, selectedFriend.username);
+            messagesList.innerHTML = '';
+
+            try {
+                const messagesQuery = query(
+                    collection(db, 'messages'),
+                    where('chatId', '==', chatId),
+                    orderBy('timestamp')
+                );
+                const snapshot = await getDocs(messagesQuery);
+
+                if (snapshot.empty) {
+                    messagesList.innerHTML = '<div class="empty-state">No messages yet. Say hello!</div>';
+                    return;
+                }
+
+                snapshot.forEach(docSnap => {
+                    const message = docSnap.data();
+                    const bubble = document.createElement('div');
+                    bubble.className = `message-bubble ${message.from === currentUser.username ? 'sent' : 'received'}`;
+                    bubble.innerHTML = `
+                        <div>${message.content}</div>
+                        <div class="message-meta">${message.from === currentUser.username ? 'You' : message.from} • ${new Date(message.timestamp).toLocaleTimeString()}</div>
+                    `;
+                    messagesList.appendChild(bubble);
+                });
+            } catch (error) {
+                console.error('Unable to load messages:', error);
+                messagesList.innerHTML = '<div class="empty-state">Unable to load messages.</div>';
+            }
+        }
+
+        async function sendMessage() {
+            const content = messageInput.value.trim();
+            if (!content || !selectedFriend) {
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, 'messages'), {
+                    chatId: getChatId(currentUser.username, selectedFriend.username),
+                    from: currentUser.username,
+                    to: selectedFriend.username,
+                    content,
+                    timestamp: new Date().toISOString()
+                });
+                messageInput.value = '';
+                await loadMessages();
+            } catch (error) {
+                console.error('Unable to send message:', error);
+            }
+        }
+
+        function selectFriend(friend) {
+            selectedFriend = friend;
+            activeFriendName.textContent = friend.username;
+            chatWindow.style.display = 'grid';
+            messageInput.value = '';
+            loadMessages();
+        }
+
+        document.getElementById('chatBackBtn').addEventListener('click', () => {
+            window.location.href = 'mainpage.html';
+        });
+
+        searchBtn.addEventListener('click', () => searchUser());
+        searchInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                searchUser();
+            }
+        });
+
+        sendMessageBtn.addEventListener('click', () => sendMessage());
+        messageInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+
+        window.addEventListener('load', async () => {
+            await loadIncomingRequests();
+            await loadFriends();
+        });
+    </script>
+</body>
+</html>
